@@ -37,6 +37,41 @@ Check for bugs and report file:line.
   doAssert "read_file" in gemini
   let muse = rendered["targets"]["muse"]["path"].getStr()
   doAssert muse == ".config/muse/agents/reviewer.md"
+  doAssert rendered["targets"]["magi"]["path"].getStr() ==
+      ".config/magi/profiles/reviewer.md"
+  let magi = rendered["targets"]["magi"]["content"].getStr()
+  doAssert "mode: plan" in magi
+  doAssert "model: balanced" in magi
+  doAssert "skills_preload: [diagram-design, doccleanup]" in magi
+  doAssert "allow: [\"read:*\", \"run:git diff\"]" in magi
+  doAssert "ask: [\"reach:*\"]" in magi
+  doAssert "deny: [\"write:*\", \"run:rm\"]" in magi
+
+  let criticManifest = """---
+name: critic
+description: Stateless spec reviewer
+mode: plan
+model: deep
+thinking: high
+memory: none
+agents: []
+tools:
+  allow: [read, grep, glob]
+  deny: [edit, write, bash, task]
+default: deny
+---
+
+Review only the given spec and diff.
+"""
+  let criticRendered = renderAgentJson("critic", criticManifest)
+  doAssert criticRendered["profile"]["stateless"].getBool()
+  let criticMagi = criticRendered["targets"]["magi"]["content"].getStr()
+  doAssert "mode: plan" in criticMagi
+  doAssert "model: deep" in criticMagi
+  doAssert "thinking: high" in criticMagi
+  doAssert "memory: none" in criticMagi
+  doAssert "agents: []" in criticMagi
+  doAssert criticRendered["targets"]["claude"]["notes"].len > 0
 
 # --- Full offline & git-synced vault end-to-end test ------------------------
 
@@ -49,8 +84,9 @@ let homeA = "/tmp/desk-vault-a-home"
 createDir(homeA / ".claude")
 createDir(homeA / ".codex")
 createDir(homeA / ".agents")
+createDir(homeA / ".config/magi")
 let targetsA = homeA / ".claude/skills:" & homeA / ".codex/skills:" & homeA /
-    ".agents/skills"
+    ".agents/skills:" & homeA / ".config/magi/skills"
 let wA = "DESK_SKILL_TARGETS=" & quoteShell(targetsA) & " " & desk(envA)
 
 discard checked(wA & "init --git " & quoteShell("file://" & bareRemote))
@@ -71,6 +107,14 @@ discard checked(wA & "agent new reviewer Reviews diffs safely")
 discard checked(wA & "agent pull")
 doAssert fileExists(homeA / ".claude/agents/reviewer.md")
 doAssert fileExists(homeA / ".codex/reviewer.config.toml")
+doAssert fileExists(homeA / ".config/magi/profiles/reviewer.md")
+
+let rulesSrc = scratch / "AGENTS.md"
+writeFile(rulesSrc, "# Global rules\n\nKeep diffs minimal.\n")
+discard checked(wA & "rules push global " & quoteShell(rulesSrc))
+discard checked(wA & "rules pull")
+doAssert fileExists(homeA / ".config/magi/AGENTS.md")
+doAssert "Keep diffs minimal." in readFile(homeA / ".config/magi/AGENTS.md")
 
 # Install a skill from a local git repo, update upstream, and run `desk skill update`.
 let skillOrigin = scratch / "skill-origin"
@@ -87,6 +131,7 @@ discard checked(gitInit)
 
 discard checked(wA & "skill install " & quoteShell("file://" & skillOrigin) & " --all")
 doAssert symlinkExists(homeA / ".agents/skills/sketch")
+doAssert symlinkExists(homeA / ".config/magi/skills/sketch")
 doAssert "Sketch v1" in readFile(homeA / ".agents/skills/sketch/SKILL.md")
 
 writeFile(skillOrigin / "skills" / "sketch" / "SKILL.md",
@@ -107,8 +152,10 @@ discard checked(wA & "sync")
 let envB = freshEnv("vault-b")
 let homeB = "/tmp/desk-vault-b-home"
 createDir(homeB / ".claude")
+createDir(homeB / ".config/magi")
 let wB = "DESK_SKILL_TARGETS=" &
-    quoteShell(homeB / ".claude/skills:" & homeB / ".agents/skills") &
+    quoteShell(homeB / ".claude/skills:" & homeB / ".agents/skills:" & homeB /
+        ".config/magi/skills") &
     " " & desk(envB)
 
 discard checked(wB & "init --git " & quoteShell("file://" & bareRemote))
@@ -116,7 +163,10 @@ discard checked(wB & "sync --pull")
 doAssert "fix release" in checked(wB & "todo --done --project demo")
 doAssert "Everything lives in git." in checked(wB & "doc show design.md --project demo")
 doAssert symlinkExists(homeB / ".claude/skills/sketch")
+doAssert symlinkExists(homeB / ".config/magi/skills/sketch")
 doAssert "Sketch v2" in readFile(homeB / ".claude/skills/sketch/SKILL.md")
 doAssert fileExists(homeB / ".claude/agents/reviewer.md")
+doAssert fileExists(homeB / ".config/magi/profiles/reviewer.md")
+doAssert fileExists(homeB / ".config/magi/AGENTS.md")
 
 echo "vault ok"

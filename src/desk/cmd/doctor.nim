@@ -193,7 +193,7 @@ proc agentChecks(): seq[Check] =
       tools.add(key)
   if tools.len == 0:
     result.add(check("coding tools", vWarn, "none detected",
-        "install claude, opencode, codex, gemini, or muse"))
+        "install claude, opencode, codex, gemini, muse, or magi"))
   else:
     result.add(check("coding tools", vOk, tools.join(", ")))
 

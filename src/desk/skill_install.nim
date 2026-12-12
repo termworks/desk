@@ -317,7 +317,8 @@ proc discoverSkills*(repoRoot, repoName: string;
   if dirExists(base / "skills"):
     dirs = findSkillDirsUnder(base / "skills")
   if dirs.len == 0:
-    for candidate in [".agents/skills", ".claude/skills", ".codex/skills"]:
+    for candidate in [".agents/skills", ".claude/skills", ".codex/skills",
+        ".config/magi/skills", ".magi/skills"]:
       if dirExists(base / candidate):
         dirs.add(findSkillDirsUnder(base / candidate))
   if dirs.len == 0 and fileExists(base / "SKILL.md"):

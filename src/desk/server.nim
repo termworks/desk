@@ -74,9 +74,11 @@ proc thisMachine*(): string =
 # The coding tools desk writes agents and rules for: where each keeps its files, and the
 # programs that mean it is installed.
 const ToolHomes* = [("claude", ".claude"), ("opencode", ".config/opencode"),
-    ("gemini", ".gemini"), ("codex", ".codex"), ("muse", ".config/muse")]
+    ("gemini", ".gemini"), ("codex", ".codex"), ("muse", ".config/muse"),
+    ("magi", ".config/magi")]
 const ToolPrograms = [("claude", "claude"), ("opencode", "opencode opencode2"),
-    ("gemini", "gemini agy antigravity"), ("codex", "codex"), ("muse", "muse")]
+    ("gemini", "gemini agy antigravity"), ("codex", "codex"), ("muse", "muse"),
+    ("magi", "magi")]
 
 proc toolHome*(target: string): string =
   for (key, dir) in ToolHomes:
@@ -366,7 +368,8 @@ proc skillTargets*(): seq[string] =
   if fromLua.len > 0:
     return fromLua
   let home = getHomeDir()
-  @[home / ".claude" / "skills", home / ".codex" / "skills", home / ".agents" / "skills"]
+  @[home / ".claude" / "skills", home / ".codex" / "skills",
+    home / ".agents" / "skills", home / ".config" / "magi" / "skills"]
 
 proc linkSkills*(): tuple[linked, removed: int; skipped: seq[string]] =
   ## Every pulled skill linked into every agent folder. A link that points elsewhere (an older

@@ -16,7 +16,8 @@ const RuleKind = BundleKind(plural: "rules", noun: "rules",
 
 # Where each tool reads the rules that apply everywhere.
 const GlobalFiles = [("claude", "CLAUDE.md"), ("opencode", "AGENTS.md"), (
-    "gemini", "GEMINI.md"), ("codex", "AGENTS.md"), ("muse", "AGENTS.md")]
+    "gemini", "GEMINI.md"), ("codex", "AGENTS.md"), ("muse", "AGENTS.md"),
+    ("magi", "AGENTS.md")]
 
 proc statePath(): string =
   dataRoot() / "server" / "rules.json"

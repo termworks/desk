@@ -7,6 +7,12 @@ type
     name*: string
     description*: string
     model*: string
+    thinking*: string
+    mode*: string
+    memory*: string
+    stateless*: bool
+    hasAgents*: bool
+    agents*: seq[string]
     skills*: seq[string]
     defaultAction*: string
     allow*: seq[string]
@@ -16,7 +22,8 @@ type
 
 const
   Actions = ["allow", "ask", "deny"]
-  AgentTargets* = ["claude", "opencode", "gemini", "codex", "muse"]
+  MagiModes = ["ask", "plan", "edits", "architect", "auto", "locked"]
+  AgentTargets* = ["claude", "opencode", "gemini", "codex", "muse", "magi"]
   ClaudeTools = [
     ("read", @["Read"]),
     ("grep", @["Grep"]),
@@ -125,6 +132,24 @@ proc parseAgentProfile*(text: string; fallbackName = ""): AgentProfile =
       case key
       of "name": result.name = unquoteYaml(val)
       of "model": result.model = unquoteYaml(val)
+      of "thinking": result.thinking = unquoteYaml(val)
+      of "mode":
+        let m = unquoteYaml(val).toLowerAscii()
+        if m in MagiModes: result.mode = m
+      of "stateless":
+        if unquoteYaml(val).toLowerAscii() == "true":
+          result.stateless = true
+      of "memory":
+        let mem = unquoteYaml(val)
+        result.memory = mem
+        if mem.toLowerAscii() == "none":
+          result.stateless = true
+      of "agents":
+        result.hasAgents = true
+        if val.len > 0:
+          result.agents = parseInlineList(val)
+        else:
+          section = "agents"
       of "default":
         let d = unquoteYaml(val)
         if d in Actions: result.defaultAction = d
@@ -153,6 +178,8 @@ proc parseAgentProfile*(text: string; fallbackName = ""): AgentProfile =
         else:
           section = "tools"
       else: discard
+    elif section == "agents" and trimmed.startsWith("- "):
+      result.agents.add(unquoteYaml(trimmed[2 .. ^1]))
     elif section == "skills" and trimmed.startsWith("- "):
       result.skills.add(unquoteYaml(trimmed[2 .. ^1]))
     elif section == "tools":
@@ -242,6 +269,8 @@ proc toClaude*(p: AgentProfile): JsonNode =
         notes.add(r & ": no such tool here; left out")
   if p.ask.len > 0:
     notes.add("ask rules are listed as allowed: Claude Code asks according to your own permission settings")
+  if p.stateless:
+    notes.add("stateless / memory: none is enforced natively by Magi; Claude Code ignores it")
   var front = @[
     "name: " & yamlQuote(p.name),
     "description: " & yamlQuote(if p.description.len >
@@ -386,6 +415,100 @@ proc toCodex*(p: AgentProfile): JsonNode =
   %*{"path": ".codex/" & p.name & ".config.toml", "content": lines.join("\n") & "\n",
      "notes": notes}
 
+proc magiGrantFor(rule: string; notes: var seq[string]): string =
+  let (kind, pat) = parseRule(rule)
+  case kind
+  of "read", "grep", "glob":
+    if pat.len > 0 and '*' notin pat: "read:" & pat else: "read:*"
+  of "edit", "write":
+    if pat.len > 0 and '*' notin pat: "write:" & pat else: "write:*"
+  of "bash":
+    if pat.len == 0 or pat == "*":
+      return "run:*"
+    let cleaned = pat.strip(chars = {' ', '*'})
+    if cleaned.len == 0:
+      return "run:*"
+    let parts = cleaned.splitWhitespace()
+    if parts.len >= 2:
+      return "run:" & parts[0] & " " & parts[1]
+    return "run:" & parts[0]
+  of "web.fetch", "web.search":
+    if pat.len > 0 and '*' notin pat: "reach:" & pat else: "reach:*"
+  of "task":
+    ""
+  else:
+    notes.add(rule & ": no matching Magi grant verb; left out")
+    ""
+
+proc toMagi*(p: AgentProfile): JsonNode =
+  var notes, allowGrants, askGrants, denyGrants: seq[string]
+  let editAct = actionFor(p, "edit")
+  let writeAct = actionFor(p, "write")
+  let mode =
+    if p.mode.len > 0: p.mode
+    elif "deny" in [editAct, writeAct]: "plan"
+    elif editAct == "allow" or writeAct == "allow": "edits"
+    elif p.defaultAction == "deny": "locked"
+    else: "ask"
+
+  for r in p.allow:
+    let g = magiGrantFor(r, notes)
+    if g.len > 0: allowGrants.add(g)
+  for r in p.ask:
+    let g = magiGrantFor(r, notes)
+    if g.len > 0: askGrants.add(g)
+  for r in p.deny:
+    let g = magiGrantFor(r, notes)
+    if g.len > 0: denyGrants.add(g)
+  if mode == "plan" and "write:*" notin denyGrants:
+    denyGrants.add("write:*")
+
+  var front = @[
+    "description: " & yamlQuote(if p.description.len >
+        0: p.description else: p.name),
+    "mode: " & mode,
+  ]
+  if p.model.len > 0:
+    let lower = p.model.toLowerAscii()
+    let mapped =
+      if lower in ["fast", "balanced", "deep"] or '/' in p.model: p.model
+      elif lower.startsWith("haiku"):
+        notes.add("model '" & p.model & "' mapped to Magi tier 'fast'")
+        "fast"
+      elif lower.startsWith("sonnet"):
+        notes.add("model '" & p.model & "' mapped to Magi tier 'balanced'")
+        "balanced"
+      elif lower.startsWith("opus"):
+        notes.add("model '" & p.model & "' mapped to Magi tier 'deep'")
+        "deep"
+      else:
+        p.model
+    front.add("model: " & yamlQuote(mapped))
+  if p.thinking.len > 0:
+    front.add("thinking: " & yamlQuote(p.thinking))
+  if p.stateless:
+    front.add("memory: none")
+  elif p.memory.len > 0:
+    front.add("memory: " & yamlQuote(p.memory))
+  if p.skills.len > 0:
+    front.add("skills_preload: " & yamlInlineList(dedup(p.skills)))
+  let allowDedup = dedup(allowGrants)
+  let askDedup = dedup(askGrants)
+  let denyDedup = dedup(denyGrants)
+  if allowDedup.len > 0:
+    front.add("allow: " & yamlInlineList(allowDedup))
+  if askDedup.len > 0:
+    front.add("ask: " & yamlInlineList(askDedup))
+  if denyDedup.len > 0:
+    front.add("deny: " & yamlInlineList(denyDedup))
+  if p.hasAgents:
+    front.add("agents: " & yamlInlineList(dedup(p.agents)))
+  elif actionFor(p, "task") == "deny":
+    front.add("agents: []")
+  let content = "---\n" & front.join("\n") & "\n---\n\n" & p.prompt & "\n"
+  %*{"path": ".config/magi/profiles/" & p.name & ".md", "content": content,
+      "notes": notes}
+
 proc renderAgentJson*(name, manifestText: string): JsonNode =
   var p = parseAgentProfile(manifestText, name)
   p.name = name
@@ -393,6 +516,11 @@ proc renderAgentJson*(name, manifestText: string): JsonNode =
     "name": p.name,
     "description": p.description,
     "model": p.model,
+    "thinking": p.thinking,
+    "mode": p.mode,
+    "memory": p.memory,
+    "stateless": p.stateless,
+    "agents": p.agents,
     "skills": p.skills,
     "default": p.defaultAction,
     "allow": p.allow,
@@ -408,5 +536,6 @@ proc renderAgentJson*(name, manifestText: string): JsonNode =
       "gemini": toGemini(p),
       "codex": toCodex(p),
       "muse": toMuse(p),
+      "magi": toMagi(p),
     },
   }

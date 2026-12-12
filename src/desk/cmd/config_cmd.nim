@@ -15,7 +15,7 @@ const StarterConfig = """local desk = require("desk")
 -- desk.editor = "hx"
 -- desk.namespace = "default"
 -- desk.server.url = "https://desk.bresilla.com"
--- desk.skills.targets = { "~/.claude/skills", "~/.codex/skills", "~/.agents/skills" }
+-- desk.skills.targets = { "~/.claude/skills", "~/.codex/skills", "~/.agents/skills", "~/.config/magi/skills" }
 
 -- CLI & TUI colors (256-color index, #rrggbb, or ANSI color name)
 -- desk.ui.colors.accent = "#a78bfa"

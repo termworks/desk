@@ -16,7 +16,8 @@ const AgentKind = BundleKind(plural: "agents", noun: "agent",
              "You are $name. Say what you are for, how you work, and what you never do.\n")
 
 const ToolNames = [("claude", "Claude Code"), ("opencode", "OpenCode"), (
-    "gemini", "Gemini CLI / Antigravity"), ("codex", "Codex"), ("muse", "Muse")]
+    "gemini", "Gemini CLI / Antigravity"), ("codex", "Codex"), ("muse", "Muse"),
+    ("magi", "Magi")]
 
 proc toolName*(target: string): string =
   for (key, name) in ToolNames:
@@ -106,7 +107,7 @@ An AGENT.md holds the role (description), model, skills, and tool rules:
   default: ask
 Deny wins over ask, ask over allow. Each tool gets its own format: Claude Code
 (~/.claude/agents), OpenCode (~/.config/opencode/agents), Gemini CLI and Antigravity
-(~/.gemini/agents), Muse (~/.config/muse/agents)
+(~/.gemini/agents), Muse (~/.config/muse/agents), Magi (~/.config/magi/profiles),
 and Codex (~/.codex/NAME.config.toml). What a tool cannot express is listed with --notes.
 """
 

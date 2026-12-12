@@ -61,7 +61,7 @@ proc infoCommand*(section: DashboardSection; row: seq[string]): string =
         quoteShell(row[0])
   of "Rules":
     if row.len >= 1 and row[0] notin [".claude", ".codex", ".gemini",
-        "opencode", "muse"]:
+        "opencode", "muse", "magi"]:
       "rules show " & quoteShell(row[0])
     else:
       "rules show"
