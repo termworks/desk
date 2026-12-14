@@ -6,6 +6,7 @@ import ../core/meta
 import ../core/ui
 import ./agent_cmd
 import ./help
+import ./knot_adapter
 import ./project_cmd
 import ./system_cmd
 
@@ -45,6 +46,8 @@ proc dispatchCommand*(command: string; argsIn: seq[string]) =
     handleCompletions(args)
   of "help":
     handleHelpCommand(args)
+  of "sync":
+    handleSync(args)
   else:
     die("Unknown command: " & command & " (run `desk --help`)", 2)
 
