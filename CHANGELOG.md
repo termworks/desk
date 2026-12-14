@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.1] - 2026-12-14
+
+### <!-- 0 -->⛰️  Features
+
+- Add knot RBSR env adapter
+
 ## [0.15.0] - 2026-12-14
 
 ### <!-- 0 -->⛰️  Features
