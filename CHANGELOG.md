@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.15.0] - 2026-12-14
+
+### <!-- 0 -->⛰️  Features
+
+- Add magi target and starter assets
+
+### <!-- 2 -->🚜 Refactor
+
+- 3-pillar desk without machines or sync
+
 ## [0.14.0] - 2026-12-11
 
 ### <!-- 0 -->⛰️  Features
