@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Agents, skills, and rules - desk</title>
+        <title>Agents, Skills &amp; Rules - desk</title>
 
 
         <!-- Custom HTML head -->
@@ -154,7 +154,7 @@
                     <main>
                         <h1 id="agents-skills-and-rules"><a class="header" href="#agents-skills-and-rules">Agents, skills, and rules</a></h1>
 <p><code>desk</code> manages one canonical set of coding-agent configuration and applies it across every
-installed tool on your machine: Claude Code, Codex, OpenCode, Gemini CLI / Antigravity, and Muse.</p>
+installed tool on your machine: Claude Code, Codex, OpenCode, Gemini CLI / Antigravity, Muse, and Magi.</p>
 <h2 id="skills"><a class="header" href="#skills">Skills</a></h2>
 <p>A skill is a folder containing a <code>SKILL.md</code> (plus optional <code>references/</code>, <code>scripts/</code>, <code>assets/</code>).</p>
 <pre><code class="language-sh">desk skill install https://github.com/owner/repo   # inspects skills/, opens interactive tree picker
@@ -164,10 +164,13 @@ desk skill pull                                    # mirror skills locally and s
 desk skill list                                    # show symlink status per agent folder
 </code></pre>
 <p>Pulled skills live in <code>~/.local/share/desk/server/skills/</code> and are symlinked into
-<code>~/.claude/skills</code>, <code>~/.codex/skills</code>, and <code>~/.agents/skills</code> (override with <code>DESK_SKILL_TARGETS</code>).</p>
+<code>~/.claude/skills</code>, <code>~/.codex/skills</code>, <code>~/.agents/skills</code>, and <code>~/.config/magi/skills</code> (override with <code>DESK_SKILL_TARGETS</code>).</p>
 <h2 id="agent-profiles"><a class="header" href="#agent-profiles">Agent profiles</a></h2>
-<p>An agent profile is an <code>AGENT.md</code> with YAML frontmatter (<code>name</code>, <code>description</code>, <code>model</code>, <code>skills</code>,
-<code>tools.allow</code>, <code>tools.ask</code>, <code>tools.deny</code>, <code>default</code>) and a Markdown prompt body.</p>
+<p>An agent profile is an <code>AGENT.md</code> with YAML frontmatter (<code>name</code>, <code>description</code>, <code>model</code>, <code>thinking</code>,
+<code>mode</code>, <code>memory</code> / <code>stateless</code>, <code>agents</code>, <code>skills</code>, <code>tools.allow</code>, <code>tools.ask</code>, <code>tools.deny</code>, <code>default</code>)
+and a Markdown prompt body.</p>
+<p>Magi profiles are rendered directly into <code>~/.config/magi/profiles/&lt;name&gt;.md</code> (honoring <code>mode</code>, <code>thinking</code>,
+<code>memory: none</code> / <code>stateless: true</code>, <code>skills_preload</code>, <code>agents</code>, and Magi grant shorthands).</p>
 <pre><code class="language-sh">desk agent new reviewer "Reviews diffs for bugs"
 desk agent edit reviewer
 desk agent pull --notes
@@ -178,7 +181,7 @@ cannot express a rule, the stricter reading wins and is reported with <code>--no
 <p>Standing instructions live in <code>AGENTS.md</code>:</p>
 <ul>
 <li><strong>Global rules</strong> (<code>desk rules edit</code>) are written into each installed tool's home directory
-(<code>~/.claude/CLAUDE.md</code>, <code>~/.gemini/GEMINI.md</code>, <code>~/.codex/AGENTS.md</code>, etc.).</li>
+(<code>~/.claude/CLAUDE.md</code>, <code>~/.gemini/GEMINI.md</code>, <code>~/.codex/AGENTS.md</code>, <code>~/.config/magi/AGENTS.md</code>, etc.).</li>
 <li><strong>Project rules</strong> (<code>desk rules edit --project NAME</code>) are written into that project's <code>AGENTS.md</code>
 — the only file <code>desk</code> ever writes inside a project checkout.</li>
 </ul>
@@ -187,11 +190,11 @@ cannot express a rule, the stricter reading wins and is reported with <code>--no
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="plugins.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="templates.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <i class="fa fa-angle-left"></i>
                             </a>
 
-                            <a rel="next prefetch" href="machines.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="tui.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <i class="fa fa-angle-right"></i>
                             </a>
 
@@ -201,11 +204,11 @@ cannot express a rule, the stricter reading wins and is reported with <code>--no
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="plugins.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="templates.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <i class="fa fa-angle-left"></i>
                     </a>
 
-                    <a rel="next prefetch" href="machines.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="tui.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <i class="fa fa-angle-right"></i>
                     </a>
             </nav>
