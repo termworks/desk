@@ -1,13 +1,14 @@
+## Top-level binary entrypoint for desk.
+
 import std/os
 
-import desk/app
-import desk/config
+import desk/cli/router
+import desk/core/config
 import desk/tui/app as tui
 
 when isMainModule:
   var args: seq[string]
   var noConfig = false
-  var noPlugins = false
   var stopGlobal = false
   for arg in commandLineParams():
     if not stopGlobal and arg == "--":
@@ -15,11 +16,9 @@ when isMainModule:
       args.add(arg)
     elif not stopGlobal and arg == "--no-config":
       noConfig = true
-    elif not stopGlobal and arg in ["--no-plugins", "--noplugin"]:
-      noPlugins = true
     else:
       args.add(arg)
-  setConfigOptions(noConfig, noPlugins)
+  setNoConfig(noConfig)
 
   if args.len == 0 or args[0] in ["tui", "ui", "dashboard"]:
     if args.len > 0:
@@ -28,4 +27,4 @@ when isMainModule:
   elif args.len >= 2 and args[0] == "help" and args[1] in ["tui", "ui", "dashboard"]:
     tui.tuiHelp()
   else:
-    app.main(args)
+    router.main(args)

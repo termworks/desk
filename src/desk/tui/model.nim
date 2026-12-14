@@ -1,11 +1,10 @@
-## Palette and the state records the dashboard model carries.
+## Palette, pillar/scope enums, and model records for the 3-pillar master-detail TUI.
 
 import std/tables
 
 import boba
 
-import ../config
-import ../types
+import ../core/config
 import ./decor
 
 type
@@ -63,55 +62,62 @@ proc tuiPalette*(): TuiPalette =
   )
 
 type
-  ViewState* = object
-    section*: int
-    cursor*: int
-    scroll*: int
-    filter*: string
-    message*: string
-    commandHistory*: seq[string]
+  PillarKind* = enum
+    pkProjects = "Projects"
+    pkTemplates = "Templates"
+    pkAgents = "Agents"
 
-  CommandResult* = object
-    code*: int
-    output*: string
+  PaneFocus* = enum
+    pfRail
+    pfList
+    pfDetail
 
-  FormBuildResult* = object
-    ok*: bool
-    command*: string
-    error*: string
+  TuiItem* = object
+    id*: string
+    title*: string
+    meta*: string
+    badge*: string
+    badgeKind*: string ## ok, warn, bad, info, accent, mute
+    detail*: seq[string]
+
+  ScopeData* = object
+    name*: string
+    empty*: string
+    items*: seq[TuiItem]
+
+  PillarData* = object
+    kind*: PillarKind
+    scopes*: seq[ScopeData]
+
+  TuiSnapshot* = object
+    dataDir*: string
+    pillars*: array[PillarKind, PillarData]
 
   UiMode* = enum
-    modeDashboard
+    modeMain
     modeOverlay
     modePrompt
 
   PromptKind* = enum
     promptNone
     promptFilter
-    promptCommand
     promptDeleteConfirm
-    promptProjectName
-    promptProjectPath
-    promptProjectNamespace
-    promptProjectLanguage
-    promptProjectFramework
-    promptProjectTags
-    promptMachineName
-    promptMachineUsername
-    promptMachineKey
-    promptMachineHost
-    promptTemplateName
-    promptTemplateDescription
-    promptTemplatePath
-    promptTemplateLanguage
-    promptTemplateFramework
-    promptTaskAdd
-    promptSkillInstall
+    promptAddTask
+    promptAddProject
+    promptAddAgent
+    promptInstallSkill
 
   DeskApp* = ref object of Model
-    data*: DashboardData
-    state*: ViewState
+    data*: TuiSnapshot
     decor*: DecorClient
+    pillar*: PillarKind
+    scopeIdx*: array[PillarKind, int]
+    focus*: PaneFocus
+    cursor*: int
+    scroll*: int
+    detailScroll*: int
+    filter*: string
+    message*: string
     width*: int
     height*: int
     mode*: UiMode
@@ -121,18 +127,5 @@ type
     promptKind*: PromptKind
     promptTitle*: string
     promptValue*: string
-    promptHistory*: seq[string]
-    promptHistoryIndex*: int
-    deleteCommandText*: string
-    deleteItemName*: string
-    formSectionTitle*: string
-    formName*: string
-    formPath*: string
-    formNamespace*: string
-    formLanguage*: string
-    formFramework*: string
-    formTags*: string
-    formDescription*: string
-    formUsername*: string
-    formKey*: string
-    formHost*: string
+    pendingDeleteId*: string
+    pendingDeleteLabel*: string

@@ -113,7 +113,7 @@ local function nim_musl()
          "the static build needs MUSL_DEV and LUA_MUSL from the dev shell: nix develop .#ci")
   -- `oslo.run` rather than `sh.env`: oslo answers some commands in rows instead of running them,
   -- and `env` is one of them -- so `sh.env(...)` returned happily having compiled nothing.
-  local built = oslo.run{ "env", "DESK_LUA=" .. lua, "nim", "c", "-d:release",
+  local built = oslo.run{ "env", "DESK_LUA=" .. lua, "nim", "c", "-d:release", "--cc:gcc",
                           "--gcc.exe:" .. musl .. "/bin/musl-gcc",
                           "--gcc.linkerexe:" .. musl .. "/bin/musl-gcc",
                           "--passL:-static",

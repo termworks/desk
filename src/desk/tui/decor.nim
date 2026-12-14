@@ -5,7 +5,7 @@ import std/[json, monotimes, osproc, posix, strutils, tables, times]
 import boba
 import boba/ansi/wrap
 
-import ../config
+import ../core/config
 
 const
   MaxFrameBytes = 512 * 1024

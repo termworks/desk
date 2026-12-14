@@ -1,0 +1,9 @@
+con[exp] VERSION: str = "0.1.0";
+
+fun[exp] help_text(): str = {
+    return "{{PROJECT_NAME}}\n\nUsage:\n  {{kebab_name}} [--help] [--version]";
+};
+
+fun[exp] version_text(): str = {
+    return "{{kebab_name}} " + VERSION;
+};

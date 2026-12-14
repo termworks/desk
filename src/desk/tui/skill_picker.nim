@@ -5,7 +5,7 @@ import std/[algorithm, os, sets, strutils]
 import boba
 import boba/ansi/wrap
 
-import ../skill_install
+import ../agents/skills
 import ./model
 
 type
@@ -26,7 +26,7 @@ type
     isSkillRoot*: bool
     skillName*: string
     skillDesc*: string
-    existsOnServer*: bool
+    existsLocally*: bool
     size*: int64
     selected*: bool
     expanded*: bool
@@ -181,7 +181,7 @@ proc buildPickerModel*(sourceLabel, repoDir, repoName: string;
       isSkillRoot: true,
       skillName: sk.name,
       skillDesc: sk.description,
-      existsOnServer: sk.existsOnServer,
+      existsLocally: sk.existsLocally,
       expanded: autoExpand,
       parent: skillsRoot,
     )
@@ -523,7 +523,7 @@ proc renderPickerBody*(m: SkillPickerModel): string =
         let stats = countStats(node)
         meta = $stats.selectedFiles & "/" & $stats.totalFiles & " files · " &
             formatBytes(stats.selectedBytes)
-        if node.existsOnServer:
+        if node.existsLocally:
           meta.add(" · update")
       elif node.isDir:
         let stats = countStats(node)

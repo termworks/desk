@@ -1,0 +1,31 @@
+use std: pkg = {"std"};
+use app: loc = {"../src/app"};
+
+pro[] expect_true(label: str, ok: bol): int = {
+    when(ok) {
+        case(true) {
+            std::io::echo_str("ok   " + label);
+            return 0;
+        }
+        * {
+            std::io::echo_str("FAIL " + label);
+            return 1;
+        }
+    }
+};
+
+pro[] main(): int = {
+    var[mut] bad: int = 0;
+
+    bad = bad + expect_true(
+        "help text names the program",
+        std::strn::contains(app::help_text(), "{{kebab_name}}")
+    );
+    bad = bad + expect_true(
+        "version text includes version",
+        std::strn::contains(app::version_text(), app::VERSION)
+    );
+
+    std::io::echo_str("failures: " + std::fmt::int_to_str(bad));
+    return bad;
+};
