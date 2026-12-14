@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+    branches: [ "develop" ]
+  pull_request:
+    branches: [ "develop" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - name: Verify
+        run: |
+          nix develop --impure --command bash -c '
+            set -euo pipefail
+            fol code check
+            fol code test
+            fol code --profile release build
+          '

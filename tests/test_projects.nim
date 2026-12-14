@@ -1,56 +1,89 @@
-import std/strutils
+## Tests for the Projects pillar: CRUD, multi-machine checkouts, tasks, plans, docs, discovery, status, search.
 
-import test_support
+import std/[os, strutils, unittest]
 
-compileBinary()
+import ../src/desk/projects/discovery
+import ../src/desk/projects/locate
+import ../src/desk/projects/search
+import ../src/desk/projects/store
+import ../src/desk/projects/types
+import ./test_support
 
-let envPrefix = freshEnv("projects")
-let desk = desk(envPrefix)
+suite "projects pillar":
+  test "unified project, task, plan, doc, and search round-trip":
+    let env = newTestEnv("projects")
+    defer: env.cleanup()
 
-discard checked(desk & "project add demo --path /tmp/demo --language go --framework cobra --tags cli")
+    var p = Project(name: "alpha", namespace: "core", language: "nim",
+        description: "Alpha service", tags: @["cli"])
+    p.setCheckout("", env.root / "alpha")
+    p.setCheckout("buildbox", "/srv/alpha")
+    saveProject(p, env.dataDir)
 
-let raw = checked(desk & "project list --raw")
-doAssert "demo\tdefault\t/tmp/demo\tgo" in raw
+    let loaded = loadProject("alpha", env.dataDir)
+    check loaded.found
+    check loaded.project.checkouts.len == 2
+    check loaded.project.localPath() == env.root / "alpha"
+    check loaded.project.checkoutOn("buildbox") == "/srv/alpha"
 
-let info = checked(desk & "project info demo")
-doAssert info.contains("Project: demo")
-doAssert info.contains("Framework: cobra")
-doAssert info.contains("Tags: cli")
+    let hit = resolveProjectTarget(listProjects(env.dataDir), "buildbox:alpha")
+    check hit.found
+    check not hit.target.isLocal
+    check hit.target.path == "/srv/alpha"
 
-discard checked(desk & "project set demo --path /tmp/demo2 --language nim " &
-    "--framework bobabrew --description updated")
-let updated = checked(desk & "project info demo")
-doAssert updated.contains("Path: /tmp/demo2")
-doAssert updated.contains("Language: nim")
-doAssert updated.contains("Framework: bobabrew")
-doAssert updated.contains("Description: updated")
+    let pl = addPlan("alpha", "v1 launch", "Ship cleanly", env.dataDir)
+    check pl.number == 1
+    let t = addTask("alpha", "Fix mesh adapter", priority = 2,
+        planNumber = pl.number, due = "2027-01-01", root = env.dataDir)
+    check t.number == 1
+    check listTasks("alpha", root = env.dataDir).len == 1
 
-discard checked(desk & "project tag add demo tui")
-discard checked(desk & "project tag add demo tui")
-let tagged = checked(desk & "project info demo")
-doAssert tagged.contains("Tags: cli, tui")
-discard checked(desk & "project tag remove demo cli")
-let untagged = checked(desk & "project info demo")
-doAssert untagged.contains("Tags: tui")
+    writeDoc("alpha", "design/arch.md", "# Architecture\nUnified store.\n", env.dataDir)
+    let doc = readDoc("alpha", "design/arch.md", env.dataDir)
+    check doc.found
+    check "Unified store" in doc.content
 
-discard checked(desk & "project rename demo renamed")
-let renamed = checked(desk & "project info renamed")
-doAssert renamed.contains("Project: renamed")
+    let found = searchStore("Unified", env.dataDir)
+    check found.files.len == 1
+    check found.files[0].kind == "doc"
 
-let duplicate = run(desk & "project add demo --path /tmp/other")
-doAssert duplicate.code == 0
-let duplicateRename = run(desk & "project rename renamed demo")
-doAssert duplicateRename.code != 0
-doAssert duplicateRename.output.contains("already exists")
+    renameProject("alpha", "beta", env.dataDir)
+    check not loadProject("alpha", env.dataDir).found
+    check loadProject("beta", env.dataDir).found
+    check deleteProject("beta", env.dataDir)
+    check listProjects(env.dataDir).len == 0
 
-discard checked(desk & "project --namespace other add renamed --path /tmp/other")
-discard checked(desk & "project --namespace other set renamed --language zig")
-let defaultInfo = checked(desk & "project info renamed")
-doAssert defaultInfo.contains("Language: nim")
-let otherInfo = checked(desk & "project --namespace other info renamed")
-doAssert otherInfo.contains("Language: zig")
+  test "local discovery recognizes build manifests":
+    let env = newTestEnv("discover")
+    defer: env.cleanup()
+    let repoA = env.root / "ws" / "rustapp"
+    let repoB = env.root / "ws" / "nimapp"
+    createDir(repoA)
+    createDir(repoB)
+    writeFile(repoA / "Cargo.toml", "[package]\nname=\"rustapp\"\n")
+    writeFile(repoB / "nimapp.nimble", "version = \"0.1.0\"\n")
 
-discard checked(desk & "project remove renamed")
+    let found = discoverLocalProjects(env.root / "ws", 2)
+    check found.len == 2
+    let counts = registerDiscovered(found, root = env.dataDir)
+    check counts.added == 2
+    check listProjects(env.dataDir).len == 2
 
-let missing = run(desk & "project info renamed")
-doAssert missing.code != 0
+  test "CLI shortcuts and project subcommands":
+    let env = newTestEnv("proj-cli")
+    defer: env.cleanup()
+    let r1 = env.runDesk(["project", "add", "demo", "--path", env.root,
+        "--language", "nim"])
+    check r1.code == 0
+    let r2 = env.runDesk(["todo", "add", "Write tests", "!high", "--project", "demo"])
+    check r2.code == 0
+    let r3 = env.runDesk(["todo", "start", "1", "--project", "demo"])
+    check r3.code == 0
+    let r4 = env.runDesk(["todo", "done", "1", "--project", "demo"])
+    check r4.code == 0
+    let r5 = env.runDesk(["search", "Write tests"])
+    check r5.code == 0
+    check "Write tests" in r5.output
+    let r6 = env.runDesk(["project", "where", "demo"])
+    check r6.code == 0
+    check env.root in r6.output

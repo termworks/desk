@@ -10,3 +10,8 @@ playground
 # `nim c -r tests/test_x.nim` leaves the compiled binary beside its source.
 /tests/test_*
 !/tests/test_*.nim
+# Keep shipped starter agents and skills tracked even when global gitignore skips them.
+!/config/agents/
+!/config/agents/**
+!/config/skills/
+!/config/skills/**
