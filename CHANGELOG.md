@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.2] - 2026-12-15
+
+### <!-- 2 -->🚜 Refactor
+
+- Pure KNOT_PIPE_FD pipe sync
+
 ## [0.15.1] - 2026-12-14
 
 ### <!-- 0 -->⛰️  Features
