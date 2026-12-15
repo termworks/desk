@@ -107,7 +107,8 @@ proc runPipeServer(fd: cint; scopes: seq[string]) =
   let local = collectLocalFiles(scopes)
   var items = newJArray()
   for _, e in local:
-    items.add(%*{"scope": e.scope, "id": e.id, "hash": e.hash, "mtime": e.mtime})
+    items.add(%*{"scope": e.scope, "id": e.id, "hash": e.hash,
+        "mtime": e.mtime})
   if not sendFrame(fd, $(%*{"op": "manifest", "items": items})):
     return
 
@@ -181,7 +182,8 @@ proc runPipeClient(fd: cint; scopes: seq[string]) =
       if dryRun:
         inc pulled
         continue
-      if not sendFrame(fd, $(%*{"op": "get", "scope": rem.scope, "id": rem.id})):
+      if not sendFrame(fd, $(%*{"op": "get", "scope": rem.scope,
+          "id": rem.id})):
         break
       var respRaw: string
       if not recvFrame(fd, respRaw): break
@@ -203,7 +205,8 @@ proc runPipeClient(fd: cint; scopes: seq[string]) =
         continue
       let full = scopeDir(loc.scope) / loc.id
       let payload = encode(readFile(full))
-      if not sendFrame(fd, $(%*{"op": "put", "scope": loc.scope, "id": loc.id, "mtime": loc.mtime, "data_b64": payload})):
+      if not sendFrame(fd, $(%*{"op": "put", "scope": loc.scope, "id": loc.id,
+          "mtime": loc.mtime, "data_b64": payload})):
         break
       var respRaw: string
       if not recvFrame(fd, respRaw): break
