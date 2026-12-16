@@ -49,6 +49,7 @@ proc bundledAssetsDirs*(): seq[string] =
   let candidates = @[
     getEnv("DESK_ASSETS_DIR").strip(),
     appDir / ".." / "share" / "desk",
+    appDir,
     appDir / "config",
     getCurrentDir() / "config",
   ]

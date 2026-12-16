@@ -1,6 +1,6 @@
 # Package
 
-version       = "0.15.2"
+version       = "0.15.3"
 author        = "Trim Bresilla"
 description   = "Development workflow and project management CLI"
 license       = "MIT"
