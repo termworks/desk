@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.15.3] - 2026-12-16
+
+### <!-- 1 -->🐛 Bug Fixes
+
+- Resolve sibling templates and test order
+
+### <!-- 5 -->🎨 Styling
+
+- Format knot_adapter with nimpretty
+
 ## [0.15.2] - 2026-12-15
 
 ### <!-- 2 -->🚜 Refactor
