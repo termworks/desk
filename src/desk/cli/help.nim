@@ -30,6 +30,7 @@ proc showHelp*() =
   echo ""
   echo strong("System:")
   echo commandLine("tui", "", "open the 3-pillar terminal dashboard")
+  echo commandLine("sync", "", "sync desk store across peers via knot QUIC pipes")
   echo commandLine("init", "", "initialize the desk store (optional --seed)")
   echo commandLine("config", "cfg", "inspect, validate, scaffold, or edit ~/.config/desk/init.lua")
   echo commandLine("doctor", "", "check dependencies, store health, and coding tools")
@@ -64,7 +65,7 @@ proc commandReferenceMarkdown*(): string =
 
 ## Shortcuts & System
 - Shortcuts: `desk todo`, `desk skill`, `desk rule`, `desk status`, `desk search`
-- System: `desk tui`, `desk init`, `desk config`, `desk doctor`, `desk completions`
+- System: `desk tui`, `desk sync`, `desk init`, `desk config`, `desk doctor`, `desk completions`
 """
 
 proc handleHelpCommand*(argsIn: seq[string]) =
@@ -83,7 +84,7 @@ proc handleCompletions*(argsIn: seq[string]) =
     echo "Usage: desk completions <bash|zsh|fish>"
     return
   rejectUnknownOptions(args)
-  let top = "project template agent todo skill rule status search tui init config doctor completions help"
+  let top = "project template agent todo skill rule status search tui sync init config doctor completions help"
   case args[0].toLowerAscii()
   of "bash":
     echo """_desk_complete() {
@@ -115,6 +116,7 @@ _desk() {
     'status:shortcut for project status'
     'search:shortcut for project search'
     'tui:3-pillar dashboard'
+    'sync:sync store via knot'
     'init:initialize store'
     'config:manage init.lua'
     'doctor:system diagnostics'
@@ -128,6 +130,6 @@ compdef _desk desk"""
 complete -c desk -n "__fish_use_subcommand" -a "project" -d "Projects, tasks, plans, docs"
 complete -c desk -n "__fish_use_subcommand" -a "template" -d "Project templates"
 complete -c desk -n "__fish_use_subcommand" -a "agent" -d "Agent profiles, skills, rules"
-complete -c desk -n "__fish_use_subcommand" -a "todo skill rule status search tui init config doctor completions" """
+complete -c desk -n "__fish_use_subcommand" -a "todo skill rule status search tui sync init config doctor completions" """
   else:
     die("Unsupported shell: " & args[0] & " (use bash, zsh, or fish)", 2)
