@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.4] - 2026-12-17
+
+### <!-- 0 -->⛰️  Features
+
+- Overhaul tui with cards, editor, sync
+
 ## [0.15.3] - 2026-12-16
 
 ### <!-- 1 -->🐛 Bug Fixes
