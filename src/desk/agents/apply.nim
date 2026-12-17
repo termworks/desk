@@ -65,6 +65,11 @@ proc applyAgents*(verbose = false; root = ""): ApplyReport =
       let path = home / rendered.relPath
       if fileExists(path) and (before == nil or not before.hasKey(
           rendered.relPath)):
+        if readFile(path) == rendered.content:
+          files[rendered.relPath] = %prof.name
+          wroteTargets.add(rendered.target)
+          noteCount += rendered.notes.len
+          continue
         result.agentsSkipped.add("~/" & rendered.relPath)
         continue
       createDir(parentDir(path))

@@ -15,4 +15,6 @@ let luaRoot = block:
 if luaRoot.len > 0:
   switch("passC", "-I" & luaRoot / "include")
   switch("passL", luaRoot / "lib" / "liblua.a")
+switch("mm", "arc")
+switch("define", "useMalloc")
 switch("passL", "-lm")
